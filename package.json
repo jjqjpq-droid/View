@@ -1,0 +1,10 @@
+{
+  "name": "tg-views-api",
+  "version": "1.0.0",
+  "dependencies": {
+    "node-fetch": "^2.7.0",
+    "http-proxy-agent": "^5.0.0",
+    "https-proxy-agent": "^5.0.0",
+    "socks-proxy-agent": "^7.0.0"
+  }
+}
