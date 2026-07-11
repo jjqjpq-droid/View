@@ -211,8 +211,24 @@ module.exports = async (req, res) => {
   const startTime = Date.now();
 
   try {
-    // Root info
-    if (req.url === '/' || req.url === '') {
+    // Build a safe URL. Fall back to a placeholder host so parsing never throws.
+    const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+    const host = req.headers.host || 'localhost';
+    const url = new URL(req.url || '/', `${proto}://${host}`);
+    const params = url.searchParams;
+
+    // Normalize the pathname (strip a leading /api and trailing slashes).
+    const pathname = url.pathname.replace(/\/+$/, '') || '/';
+    const isRoot = pathname === '' || pathname === '/' || pathname === '/api';
+
+    // Root info (only when no action params are supplied)
+    const hasAction =
+      params.has('view') ||
+      params.get('stats') === '1' ||
+      params.get('test') === '1' ||
+      params.get('reset') === '1';
+
+    if (isRoot && !hasAction) {
       return res.status(200).json({
         api: "Telegram View Bot v2.0",
         endpoints: {
@@ -229,9 +245,6 @@ module.exports = async (req, res) => {
         status: "online"
       });
     }
-
-    const url = new URL(req.url, `https://${req.headers.host}`);
-    const params = url.searchParams;
 
     // Test proxy
     if (params.get('test') === '1') {
@@ -312,7 +325,8 @@ module.exports = async (req, res) => {
     }
 
     const { channel, msgid } = parsed;
-    const count = Math.min(parseInt(params.get('count')) || 1, 10);
+    const requestedCount = parseInt(params.get('count'), 10);
+    const count = Math.min(Math.max(Number.isNaN(requestedCount) ? 1 : requestedCount, 1), 10);
     const results = [];
 
     for (let i = 0; i < count; i++) {
@@ -322,7 +336,7 @@ module.exports = async (req, res) => {
 
     return res.status(200).json({
       target: { channel, msgid, link: viewLink },
-      requested: parseInt(params.get('count')) || 1,
+      requested: Number.isNaN(requestedCount) ? 1 : requestedCount,
       processed: count,
       results,
       summary: {
