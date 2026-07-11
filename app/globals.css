@@ -102,3 +102,19 @@
     color: var(--foreground);
   }
 }
+
+@layer components {
+  .input {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--input);
+    background-color: var(--background);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .input:focus {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+}
