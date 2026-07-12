@@ -9,7 +9,7 @@ export default async function SignInPage() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-background px-4">
-      <AuthForm mode="sign-in" />
+      <AuthForm />
     </main>
   )
 }
